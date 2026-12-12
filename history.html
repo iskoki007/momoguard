@@ -1,0 +1,794 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MomoGuard Dashboard</title>
+
+<style>
+:root {
+  --navy:#172b45;
+  --red:#ef5350;
+  --blue:#298bd6;
+  --green:#16a66a;
+  --muted:#748397;
+  --border:#e5eaf1;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:#f2f5fa;
+  color:var(--navy);
+  font-family:Tahoma,Arial,sans-serif;
+}
+.container {
+  max-width:1500px;
+  margin:auto;
+  padding:24px;
+}
+.hero {
+  background:linear-gradient(125deg,#172b45,#294a70);
+  color:white;
+  border-radius:20px;
+  padding:28px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+}
+.hero h1 { margin:0 0 8px; }
+.hero p { margin:0; color:#cbd8e8; }
+.live {
+  background:#ffffff22;
+  border-radius:30px;
+  padding:12px 18px;
+  font-size:13px;
+}
+.dot {
+  display:inline-block;
+  width:9px;
+  height:9px;
+  background:#49df9a;
+  border-radius:50%;
+  margin-right:6px;
+}
+.stats {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:18px;
+  margin:24px 0;
+}
+.card,.panel {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:18px;
+  box-shadow:0 8px 28px #1e325012;
+}
+.card { padding:24px; }
+.card-label { color:var(--muted); }
+.card-number {
+  font-size:36px;
+  font-weight:bold;
+  margin-top:12px;
+}
+.red { color:var(--red); }
+.blue { color:var(--blue); }
+.green { color:var(--green); }
+.muted { color:var(--muted); }
+.panel {
+  padding:24px;
+  margin-bottom:20px;
+}
+.panel h2 {
+  margin:0 0 18px;
+  font-size:19px;
+}
+.filters {
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+}
+.filters input,
+.filters select,
+.filters button {
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:white;
+  color:var(--navy);
+}
+.filters input[type=search] {
+  flex:1;
+  min-width:180px;
+}
+.filters button {
+  background:var(--navy);
+  color:white;
+  cursor:pointer;
+}
+.table-panel {
+  padding:0;
+  overflow:hidden;
+}
+.table-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:20px 24px;
+}
+.table-heading h2 { margin:0; }
+.table-wrap { overflow-x:auto; }
+table {
+  width:100%;
+  min-width:800px;
+  border-collapse:collapse;
+}
+thead { background:var(--navy); }
+th {
+  padding:18px;
+  color:white;
+  text-align:center;
+}
+td {
+  padding:15px;
+  text-align:center;
+  border-bottom:1px solid var(--border);
+}
+tbody tr:hover { background:#f8fbff; }
+.type-badge {
+  display:inline-block;
+  padding:7px 14px;
+  border-radius:20px;
+  font-weight:bold;
+  font-size:12px;
+}
+.type-badge.fire {
+  background:#fff0f0;
+  color:#e64545;
+}
+.type-badge.smoke {
+  background:#eaf4ff;
+  color:#247dc2;
+}
+.type-badge.unknown {
+  background:#edf0f4;
+  color:#758397;
+}
+.confidence-track {
+  width:110px;
+  height:6px;
+  margin:7px auto 0;
+  background:#e9eef4;
+  border-radius:8px;
+  overflow:hidden;
+}
+.confidence-fill {
+  height:100%;
+  background:var(--green);
+}
+.event-image {
+  width:150px;
+  height:95px;
+  object-fit:cover;
+  border-radius:10px;
+  cursor:pointer;
+}
+.pagination {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:14px;
+  padding:20px;
+}
+.pagination button {
+  padding:9px 15px;
+  border:1px solid var(--border);
+  border-radius:8px;
+  background:white;
+  cursor:pointer;
+}
+.pagination button:disabled {
+  opacity:.4;
+  cursor:not-allowed;
+}
+
+/* Charts are below the history table */
+.charts {
+  display:grid;
+  grid-template-columns:1.4fr 1fr;
+  gap:18px;
+  margin-top:24px;
+}
+.legend {
+  display:flex;
+  gap:18px;
+  margin-bottom:15px;
+  color:var(--muted);
+  font-size:13px;
+}
+.legend span:before {
+  content:"";
+  display:inline-block;
+  width:10px;
+  height:10px;
+  background:var(--red);
+  border-radius:3px;
+  margin-right:6px;
+}
+.legend .smoke-legend:before {
+  background:var(--blue);
+}
+.bar-chart {
+  height:220px;
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-around;
+  gap:8px;
+  border-bottom:1px solid var(--border);
+}
+.bar-group {
+  flex:1;
+  min-width:0;
+  height:100%;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  gap:4px;
+  position:relative;
+  padding-bottom:26px;
+}
+.bar {
+  width:25px;
+  max-width:40%;
+  border-radius:6px 6px 0 0;
+}
+.fire-bar { background:var(--red); }
+.smoke-bar { background:var(--blue); }
+.bar-label {
+  position:absolute;
+  bottom:3px;
+  color:var(--muted);
+  font-size:11px;
+}
+.donut-area {
+  min-height:220px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:28px;
+}
+.donut {
+  width:170px;
+  height:170px;
+  border-radius:50%;
+  position:relative;
+  flex-shrink:0;
+}
+.donut:after {
+  content:"";
+  position:absolute;
+  inset:35px;
+  background:white;
+  border-radius:50%;
+}
+.donut-center {
+  position:absolute;
+  inset:0;
+  z-index:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:25px;
+  font-weight:bold;
+}
+.donut-info div { margin:14px 0; }
+.modal {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:1000;
+  background:#0a1423dd;
+  align-items:center;
+  justify-content:center;
+  padding:25px;
+}
+.modal.show { display:flex; }
+.modal-content {
+  position:relative;
+  text-align:center;
+  color:white;
+}
+.modal img {
+  max-width:90vw;
+  max-height:80vh;
+  object-fit:contain;
+}
+.close-modal {
+  position:absolute;
+  right:0;
+  top:-45px;
+  border:0;
+  background:transparent;
+  color:white;
+  font-size:32px;
+  cursor:pointer;
+}
+.footer {
+  text-align:center;
+  color:var(--muted);
+  padding:25px;
+}
+@media(max-width:900px) {
+  .stats { grid-template-columns:repeat(2,1fr); }
+  .charts { grid-template-columns:1fr; }
+}
+@media(max-width:600px) {
+  .container { padding:12px; }
+  .hero { flex-direction:column; align-items:flex-start; }
+  .card-number { font-size:28px; }
+  .donut-area { flex-direction:column; }
+}
+
+/* MomoGuard analytics */
+.charts { display:block; margin-top:24px; }
+.analytics-header { display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:18px; }
+.analytics-header h2 { margin:0; }
+.analytics-controls { display:flex; gap:9px; flex-wrap:wrap; align-items:center; }
+.analytics-controls select,.analytics-controls input { background:#fff; border:1px solid var(--border); border-radius:9px; padding:10px; color:var(--navy); font:inherit; max-width:160px; }
+.analytics-note { font-size:12px; color:var(--muted); margin:12px 0 0; }
+.bar-chart { height:280px; overflow-x:auto; justify-content:flex-start; gap:5px; padding-top:18px; }
+.bar-group { flex:1 0 28px; min-width:28px; }
+.bar { width:32px; max-width:72%; min-height:0; }
+.bar-value { position:absolute; bottom:calc(26px + var(--bar-height, 0px) + 5px); font-size:11px; font-weight:bold; color:var(--navy); }
+.stat-footnote { font-size:12px; color:var(--muted); margin-top:6px; }
+@media(max-width:600px) { .analytics-controls { width:100%; } .analytics-controls select,.analytics-controls input { flex:1; min-width:115px; } }
+
+
+/* Readable numeric analytics chart */
+.chart-totals {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 20px}
+.chart-total {background:#f3f7fc;border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.chart-total small {color:var(--muted);font-size:12px}
+.chart-total strong {font-size:26px;color:var(--navy)}
+.chart-total strong.red {color:var(--red)} .chart-total strong.blue {color:var(--blue)}
+.chart-scroll {overflow-x:auto;width:100%}
+.bar-chart {height:250px;min-width:850px;overflow:visible;display:flex;align-items:flex-end;justify-content:space-between;gap:3px;padding:10px 0 0}
+.bar-group {flex:1 0 24px;min-width:24px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0;gap:5px}
+.bars-wrap {height:210px;display:flex;align-items:flex-end;justify-content:center;gap:3px;width:100%}
+.bar-column {height:100%;min-width:0;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px}
+.bar-count {height:16px;font-size:11px;font-weight:700;color:var(--navy);line-height:16px}
+.bar {width:100%;max-width:20px;flex:none;border-radius:4px 4px 0 0}
+.bar-label {position:static;font-size:11px;line-height:18px;color:var(--muted)}
+.clickable-bar {cursor:pointer} .clickable-bar:hover {background:#eaf2ff} .clickable-bar:focus-visible {outline:2px solid var(--blue)}
+@media(max-width:600px){.chart-totals{grid-template-columns:1fr 1fr}.chart-total:first-child{grid-column:1/-1}}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header class="hero">
+  <div>
+    <h1>MomoGuard Dashboard</h1>
+    <p>Fire & Smoke Detection Monitoring System</p>
+  </div>
+  <div class="live">
+    <span class="dot"></span>Dashboard Available
+  </div>
+</header>
+
+<section class="stats">
+  <div class="card"><div class="card-label">แจ้งเตือนวันนี้</div><div class="card-number green" id="todaySent">—</div><div class="stat-footnote">รายการที่มีสถานะ LINE SENT</div></div>
+  <div class="card"><div class="card-label">แจ้งเตือนเดือนนี้</div><div class="card-number green" id="monthSent">—</div><div class="stat-footnote">จำนวนครั้ง ไม่ใช่จำนวนผู้รับ</div></div>
+  <div class="card"><div class="card-label">ตรวจพบไฟเดือนนี้</div><div class="card-number red" id="monthFire">—</div><div class="stat-footnote">จำนวนรายการ FIRE</div></div>
+  <div class="card"><div class="card-label">ตรวจพบควันเดือนนี้</div><div class="card-number blue" id="monthSmoke">—</div><div class="stat-footnote">จำนวนรายการ SMOKE</div></div>
+</section>
+
+<section class="panel">
+  <h2>Search & Filter History</h2>
+  <div class="filters">
+    <input id="searchInput" type="search"
+           placeholder="Search by date, detection or status">
+    <select id="typeFilter">
+      <option value="ALL">All Detections</option>
+      <option value="FIRE">Fire Only</option>
+      <option value="SMOKE">Smoke Only</option>
+      <option value="UNKNOWN">Unknown</option>
+    </select>
+    <input id="dateFilter" type="date">
+    <select id="sortFilter">
+      <option value="newest">Newest First</option>
+      <option value="oldest">Oldest First</option>
+      <option value="confidence">Highest Confidence</option>
+    </select>
+    <button type="button" onclick="resetFilters()">Reset</button>
+    <button type="button" onclick="location.reload()">Refresh</button>
+  </div>
+</section>
+
+<section class="panel table-panel">
+  <div class="table-heading">
+    <h2>Detection History</h2>
+    <span class="muted" id="resultCount"></span>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Date & Time</th>
+          <th>Detection</th>
+          <th>Confidence</th>
+          <th>Status</th>
+          <th>Evidence Image</th>
+        </tr>
+      </thead>
+      <tbody id="historyBody">
+        {% for event in events %}
+        <tr class="event-row"
+            data-time="{{ event.timestamp }}"
+            data-type="{{ event.detection }}"
+            data-confidence="{{ event.confidence }}"
+            data-status="{{ event.status }}">
+          <td>{{ event.timestamp }}</td>
+          <td>
+            <span class="type-badge {{ event.css_class }}">
+              {{ event.detection }}
+            </span>
+          </td>
+          <td>
+            {{ event.confidence }}
+            <div class="confidence-track">
+              <div class="confidence-fill"
+                   style="width:{{ event.confidence_width | default(0) }}%">
+              </div>
+            </div>
+          </td>
+          <td class="green">{{ event.status }}</td>
+          <td>
+            {% if event.image_url %}
+            <img class="event-image"
+                 src="{{ event.image_url }}"
+                 data-full="{{ event.image_url }}"
+                 data-info="{{ event.detection }} | {{ event.timestamp }}"
+                 alt="Detection evidence"
+                 loading="lazy">
+            {% else %}
+            <span class="muted">No image</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pagination">
+    <button id="prevBtn">Previous</button>
+    <span id="pageInfo"></span>
+    <button id="nextBtn">Next</button>
+  </div>
+</section>
+
+<!-- Analytics from existing detection history rows -->
+<section class="charts">
+  <div class="panel">
+    <div class="analytics-header">
+      <div><h2>สถิติการแจ้งเตือน MomoGuard</h2><p class="analytics-note">ตัวเลขบนแท่ง = จำนวนครั้งในวันหรือเดือนนั้น</p></div>
+      <div class="analytics-controls">
+        <select id="chartPeriod" aria-label="ช่วงเวลา"><option value="day">รายวัน</option><option value="month">รายเดือน</option></select>
+        <input id="chartMonth" type="month" aria-label="เลือกเดือน">
+        <input id="chartYear" type="number" min="2020" max="2100" aria-label="เลือกปี" style="display:none;width:95px">
+        <select id="chartMetric" aria-label="ข้อมูล"><option value="sent">ส่ง LINE สำเร็จ</option><option value="detected">ตรวจพบทั้งหมด</option></select>
+        <select id="chartType" aria-label="ประเภท"><option value="ALL">ไฟและควัน</option><option value="FIRE">เฉพาะไฟ</option><option value="SMOKE">เฉพาะควัน</option></select>
+      </div>
+    </div>
+    <div class="chart-totals" id="chartTotals" aria-live="polite"></div>
+    <div class="legend"><span>Fire</span><span class="smoke-legend">Smoke</span></div>
+    <div class="chart-scroll"><div class="bar-chart" id="barChart"></div></div>
+    <p class="analytics-note" id="chartSummary">กำลังโหลดข้อมูล...</p>
+    <p class="analytics-note">นับจากประวัติที่ Dashboard ได้รับ • LINE SENT หมายถึงรายการที่ระบุว่าส่งแล้ว ไม่ใช่จำนวนคนที่ได้รับ • คลิกแท่งกราฟเพื่อกรองตารางประวัติของวันนั้น</p>
+  </div>
+</section>
+
+<footer class="footer">
+  MomoGuard - Fire and Smoke Detection System
+</footer>
+
+</div>
+
+<div class="modal" id="imageModal">
+  <div class="modal-content">
+    <button class="close-modal" id="closeModal"
+            type="button">&times;</button>
+    <img id="modalImage" alt="Detection image">
+    <p id="modalInfo"></p>
+  </div>
+</div>
+
+<script>
+const allRows = Array.from(
+  document.querySelectorAll(".event-row")
+);
+
+const searchInput = document.getElementById("searchInput");
+const typeFilter = document.getElementById("typeFilter");
+const dateFilter = document.getElementById("dateFilter");
+const sortFilter = document.getElementById("sortFilter");
+
+const pageSize = 12;
+let currentPage = 1;
+let filteredRows = [];
+
+function parseDate(value) {
+  const text = String(value || "").trim();
+
+  let m = text.match(
+    /^(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2})(?::(\d{2}))?$/
+  );
+
+  if (m) {
+    return new Date(
+      Number(m[3]),
+      Number(m[2]) - 1,
+      Number(m[1]),
+      Number(m[4]),
+      Number(m[5]),
+      Number(m[6] || 0)
+    );
+  }
+
+  m = text.match(
+    /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/
+  );
+
+  if (m) {
+    return new Date(
+      Number(m[1]),
+      Number(m[2]) - 1,
+      Number(m[3]),
+      Number(m[4]),
+      Number(m[5]),
+      Number(m[6] || 0)
+    );
+  }
+
+  return null;
+}
+
+function getDateKey(value) {
+  const date = parseDate(value);
+  if (!date || Number.isNaN(date.getTime())) return "";
+
+  const y = date.getFullYear();
+  const m = String(date.getMonth()+1).padStart(2,"0");
+  const d = String(date.getDate()).padStart(2,"0");
+
+  return `${y}-${m}-${d}`;
+}
+
+function confidenceValue(row) {
+  const value = parseFloat(row.dataset.confidence);
+  return Number.isFinite(value) ? value : -1;
+}
+
+function applyFilters() {
+  const keyword = searchInput.value.trim().toLowerCase();
+  const selectedType = typeFilter.value;
+  const selectedDate = dateFilter.value;
+
+  filteredRows = allRows.filter(row => {
+    const type = String(
+      row.dataset.type || ""
+    ).toUpperCase();
+
+    const date = getDateKey(row.dataset.time);
+
+    const text = [
+      row.dataset.time,
+      type,
+      row.dataset.status
+    ].join(" ").toLowerCase();
+
+    return (
+      text.includes(keyword) &&
+      (selectedType === "ALL" || type === selectedType) &&
+      (!selectedDate || date === selectedDate)
+    );
+  });
+
+  filteredRows.sort((a,b) => {
+    if (sortFilter.value === "confidence") {
+      return confidenceValue(b)-confidenceValue(a);
+    }
+
+    const da = parseDate(a.dataset.time);
+    const db = parseDate(b.dataset.time);
+    const ta = da ? da.getTime() : 0;
+    const tb = db ? db.getTime() : 0;
+
+    if (sortFilter.value === "oldest") {
+      return ta-tb;
+    }
+    return tb-ta;
+  });
+
+  currentPage = 1;
+  renderTable();
+}
+
+function renderTable() {
+  const pages = Math.max(
+    1,
+    Math.ceil(filteredRows.length/pageSize)
+  );
+
+  currentPage = Math.min(currentPage,pages);
+
+  allRows.forEach(row => {
+    row.style.display = "none";
+  });
+
+  const start = (currentPage-1)*pageSize;
+
+  filteredRows.slice(start,start+pageSize).forEach(row => {
+    row.style.display = "";
+  });
+
+  document.getElementById("resultCount").textContent =
+    `${filteredRows.length} events`;
+
+  document.getElementById("pageInfo").textContent =
+    `Page ${currentPage} / ${pages}`;
+
+  document.getElementById("prevBtn").disabled =
+    currentPage === 1;
+
+  document.getElementById("nextBtn").disabled =
+    currentPage >= pages;
+}
+
+function resetFilters() {
+  searchInput.value = "";
+  typeFilter.value = "ALL";
+  dateFilter.value = "";
+  sortFilter.value = "newest";
+  applyFilters();
+}
+
+document.getElementById("prevBtn").onclick = () => {
+  if (currentPage > 1) {
+    currentPage--;
+    renderTable();
+  }
+};
+
+document.getElementById("nextBtn").onclick = () => {
+  const pages = Math.max(
+    1,
+    Math.ceil(filteredRows.length/pageSize)
+  );
+  if (currentPage < pages) {
+    currentPage++;
+    renderTable();
+  }
+};
+
+[
+  searchInput,
+  typeFilter,
+  dateFilter,
+  sortFilter
+].forEach(input => {
+  input.addEventListener("input",applyFilters);
+  input.addEventListener("change",applyFilters);
+});
+
+function renderAnalytics() {
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+  const currentMonth = today.slice(0,7);
+  const events = allRows.map(row => ({
+    date: getDateKey(row.dataset.time),
+    type: String(row.dataset.type || "").toUpperCase(),
+    sent: /LINE\s*SENT/i.test(String(row.dataset.status || ""))
+  })).filter(e => e.date);
+  const count = pred => events.filter(pred).length;
+  document.getElementById("todaySent").textContent = count(e => e.date === today && e.sent).toLocaleString();
+  document.getElementById("monthSent").textContent = count(e => e.date.startsWith(currentMonth) && e.sent).toLocaleString();
+  document.getElementById("monthFire").textContent = count(e => e.date.startsWith(currentMonth) && e.type === "FIRE").toLocaleString();
+  document.getElementById("monthSmoke").textContent = count(e => e.date.startsWith(currentMonth) && e.type === "SMOKE").toLocaleString();
+  const period = document.getElementById("chartPeriod").value;
+  const monthEl = document.getElementById("chartMonth");
+  const yearEl = document.getElementById("chartYear");
+  monthEl.style.display = period === "day" ? "" : "none";
+  yearEl.style.display = period === "month" ? "" : "none";
+  const selectedMonth = monthEl.value || currentMonth;
+  const selectedYear = String(yearEl.value || now.getFullYear());
+  const metric = document.getElementById("chartMetric").value;
+  const selectedType = document.getElementById("chartType").value;
+  const keys = period === "day"
+    ? Array.from({length:new Date(Number(selectedMonth.slice(0,4)),Number(selectedMonth.slice(5,7)),0).getDate()},(_,i)=>`${selectedMonth}-${String(i+1).padStart(2,"0")}`)
+    : Array.from({length:12},(_,i)=>`${selectedYear}-${String(i+1).padStart(2,"0")}`);
+  const values = keys.map(key => {
+    const matched = events.filter(e => (period === "day" ? e.date === key : e.date.startsWith(key)) && (metric === "detected" || e.sent));
+    return {key, FIRE:matched.filter(e=>e.type==="FIRE").length, SMOKE:matched.filter(e=>e.type==="SMOKE").length};
+  });
+  const totals = values.reduce((a,v)=>({FIRE:a.FIRE+v.FIRE,SMOKE:a.SMOKE+v.SMOKE}),{FIRE:0,SMOKE:0});
+  const total = selectedType === "FIRE" ? totals.FIRE : selectedType === "SMOKE" ? totals.SMOKE : totals.FIRE + totals.SMOKE;
+  document.getElementById("chartTotals").innerHTML = `<div class="chart-total"><small>${metric === "sent" ? "ส่ง LINE ในช่วงที่เลือก" : "ตรวจพบในช่วงที่เลือก"}</small><strong>${total.toLocaleString()}</strong><small>ครั้ง</small></div><div class="chart-total"><small>ไฟ (Fire)</small><strong class="red">${totals.FIRE.toLocaleString()}</strong><small>ครั้ง</small></div><div class="chart-total"><small>ควัน (Smoke)</small><strong class="blue">${totals.SMOKE.toLocaleString()}</strong><small>ครั้ง</small></div>`;
+  const types = selectedType === "ALL" ? ["FIRE","SMOKE"] : [selectedType];
+  const max = Math.max(1,...values.map(v=>Math.max(...types.map(t=>v[t]))));
+  const chart = document.getElementById("barChart");
+  chart.replaceChildren();
+  values.forEach(v => {
+    const group = document.createElement("div"); group.className = "bar-group";
+    const bars = document.createElement("div"); bars.className = "bars-wrap";
+    types.forEach(type => {
+      const column = document.createElement("div"); column.className = "bar-column";
+      const num = document.createElement("span"); num.className = "bar-count"; num.textContent = v[type] ? String(v[type]) : "";
+      const bar = document.createElement("div");
+      bar.className = "bar " + (type === "FIRE" ? "fire-bar" : "smoke-bar");
+      bar.style.height = v[type] ? Math.max(4,Math.round(v[type]/max*172)) + "px" : "0px";
+      column.title = `${v.key} ${type}: ${v[type]} ครั้ง`;
+      column.append(num,bar);
+      if (period === "day") {
+        column.classList.add("clickable-bar");
+        column.tabIndex = 0;
+        column.setAttribute("role","button");
+        column.setAttribute("aria-label",`${v.key} ${type} ${v[type]} ครั้ง คลิกเพื่อดูประวัติ`);
+        const go = () => { dateFilter.value = v.key; typeFilter.value = type; applyFilters(); document.querySelector(".table-panel").scrollIntoView({behavior:"smooth",block:"start"}); };
+        column.addEventListener("click",go);
+        column.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}});
+      }
+      bars.appendChild(column);
+    });
+    const label = document.createElement("span"); label.className="bar-label";
+    label.textContent = v.key.slice(-2);
+    group.append(bars,label); chart.appendChild(group);
+  });
+  document.getElementById("chartSummary").textContent = `${period === "day" ? "เดือน " + selectedMonth : "ปี " + selectedYear} • ${metric === "sent" ? "รายการส่ง LINE" : "รายการตรวจพบ"} ${total.toLocaleString()} ครั้ง`;
+}
+
+const analyticsNow = new Date();
+document.getElementById("chartMonth").value = `${analyticsNow.getFullYear()}-${String(analyticsNow.getMonth()+1).padStart(2,"0")}`;
+document.getElementById("chartYear").value = analyticsNow.getFullYear();
+["chartPeriod","chartMonth","chartYear","chartMetric","chartType"].forEach(id => {
+  document.getElementById(id).addEventListener("change",renderAnalytics);
+});
+
+
+const modal = document.getElementById("imageModal");
+
+document.querySelectorAll(".event-image").forEach(img => {
+  img.addEventListener("click",() => {
+    document.getElementById("modalImage").src =
+      img.dataset.full;
+
+    document.getElementById("modalInfo").textContent =
+      img.dataset.info;
+
+    modal.classList.add("show");
+  });
+});
+
+function closeModal() {
+  modal.classList.remove("show");
+}
+
+document.getElementById("closeModal").onclick =
+  closeModal;
+
+modal.addEventListener("click",event => {
+  if (event.target === modal) closeModal();
+});
+
+document.addEventListener("keydown",event => {
+  if (event.key === "Escape") closeModal();
+});
+
+renderAnalytics();
+applyFilters();
+</script>
+</body>
+</html>
