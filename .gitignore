@@ -1,0 +1,45 @@
+# ===== ข้อมูลลับ (token ของ LINE / Cloudinary) — ห้ามอัปโหลด =====
+config.py
+.env
+*.env
+
+# ===== ฐานข้อมูลและภาพหลักฐานที่ระบบบันทึกระหว่างใช้งาน =====
+*.db
+*.sqlite
+*.sqlite3
+detection/
+detect.jpg
+detection.jpg
+fire_detect.jpg
+
+# ===== สภาพแวดล้อม Python และไฟล์ที่สร้างอัตโนมัติ =====
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.log
+
+# ===== ไฟล์สำรอง / เวอร์ชันเก่า (บางไฟล์มีข้อมูลลับอยู่ข้างใน) =====
+*_backup*.py
+*_old.py
+*_broken.py
+*_error.py
+*_fixed.py
+main3.py
+main4.py
+templates/*_backup*.html
+
+# ===== เอกสารที่ไม่เกี่ยวกับโค้ด =====
+*.docx
+*.doc
+*.pdf
+
+# ===== ไฟล์ของระบบปฏิบัติการและโปรแกรมแก้โค้ด =====
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# ===== สำเนาก่อนย้าย IP (มีเลข IP และ token อยู่ข้างใน) =====
+_ip_backup_*/
